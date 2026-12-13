@@ -32,8 +32,8 @@ menu bar, shows up at the moments you choose, never takes over your keyboard, an
 Requirements: macOS, Python 3.10+ (`brew install python`), a Microsoft account.
 
 ```bash
-git clone https://github.com/Jaddevvv/todo-manager-for-microsoft-todo.git
-cd todo-manager-for-microsoft-todo
+git clone https://github.com/Jaddevvv/TodoManager.git
+cd TodoManager
 ./install.sh
 ```
 
