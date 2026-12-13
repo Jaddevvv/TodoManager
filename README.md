@@ -5,6 +5,9 @@
 ![macOS](https://img.shields.io/badge/macOS-12%2B-black?logo=apple)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Microsoft To Do](https://img.shields.io/badge/Microsoft%20To%20Do-Graph%20API-2564CF)
+![License: MIT](https://img.shields.io/badge/License-MIT-green)
+
+![TODO Manager panel in light and dark mode, opened from the macOS menu bar](docs/screenshot.png)
 
 ---
 
@@ -103,6 +106,10 @@ This stops the app and removes auto-start. Delete the folder to remove everythin
 | Menu bar shows `☑ sign in` | Run `.venv/bin/python todo.py` once to sign in again |
 | Nothing in the menu bar | Run `./install.sh` again, then check `reminder.log` |
 | Wrong times or dates | Set `LOCAL_TZ` in `todo.py` (empty = your Mac's timezone) |
+
+## License
+
+[MIT](LICENSE): free to use, modify and share.
 
 ---
 

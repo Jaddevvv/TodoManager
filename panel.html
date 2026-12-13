@@ -45,7 +45,7 @@
   h2 .n { background: var(--chip); border-radius: 8px; padding: 0 6px; }
   h2.late { color: var(--late); }
 
-  .row { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line);
+  .row { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line);
          transition: opacity .3s, transform .3s; }
   .row:last-child { border-bottom: 0; }
   .row.done { opacity: 0; transform: translateX(20px); }
@@ -60,8 +60,9 @@
   .chip.d1 { color: var(--warn); }
   .chip.d3 { color: var(--late); font-weight: 600; }
   .star { color: #e3a008; }
-  .push { flex: none; opacity: 0; border: 0; background: var(--chip); color: var(--ink); border-radius: 6px;
-          padding: 3px 8px; font-size: 11px; cursor: pointer; }
+  .push { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); opacity: 0; border: 0;
+          background: var(--bg); box-shadow: 0 0 0 1px var(--line), -12px 0 12px var(--bg); color: var(--ink);
+          border-radius: 6px; padding: 3px 8px; font-size: 11px; cursor: pointer; }
   .row:hover .push { opacity: 1; }
   .push:hover { background: var(--accent); color: #fff; }
 
