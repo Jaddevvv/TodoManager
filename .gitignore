@@ -1,0 +1,9 @@
+.venv/
+token_cache.json
+__pycache__/
+.env
+last_notified.txt
+reminder.log
+.DS_Store
+snooze_until.txt
+ignore_titles.txt

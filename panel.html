@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: rgba(250, 250, 252, 0.97); --card: #fff; --ink: #1d1d1f; --muted: #86868b; --line: rgba(0,0,0,0.07);
+    --accent: #2563eb; --late: #d93025; --warn: #c77700; --ok: #1e8e3e; --chip: rgba(0,0,0,0.05);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: rgba(30, 30, 32, 0.97); --card: #2a2a2d; --ink: #f2f2f4; --muted: #9a9aa0; --line: rgba(255,255,255,0.08);
+      --accent: #5b8def; --late: #ff6b5e; --warn: #f0a63a; --ok: #4cc26a; --chip: rgba(255,255,255,0.07);
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: transparent; }
+  body {
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color: var(--ink);
+    -webkit-user-select: none; cursor: default;
+  }
+  .panel {
+    height: 100%; display: flex; flex-direction: column; background: var(--bg);
+    border-radius: 14px; border: 1px solid var(--line); overflow: hidden;
+  }
+  header { padding: 14px 16px 10px; display: flex; align-items: baseline; gap: 8px; }
+  header h1 { font-size: 15px; font-weight: 600; flex: 1; }
+  header .when { color: var(--muted); font-size: 12px; }
+  .x { border: 0; background: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 0 2px; }
+  .x:hover { color: var(--ink); }
+
+  .summary { padding: 0 16px 12px; color: var(--muted); font-size: 12px; }
+  .summary b { color: var(--ink); font-weight: 600; }
+  .summary .l { color: var(--late); }
+
+  .hero { margin: 0 12px 12px; padding: 12px 14px; background: var(--card); border-radius: 10px;
+          border-left: 3px solid var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+  .hero .label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); font-weight: 600; }
+  .hero .row { padding: 6px 0 0; border: 0; }
+  .hero .t { font-size: 15px; font-weight: 600; }
+
+  .scroll { flex: 1; overflow-y: auto; padding: 0 12px 8px; }
+  h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+       font-weight: 600; padding: 10px 4px 4px; display: flex; gap: 6px; }
+  h2 .n { background: var(--chip); border-radius: 8px; padding: 0 6px; }
+  h2.late { color: var(--late); }
+
+  .row { display: flex; align-items: center; gap: 10px; padding: 7px 4px; border-bottom: 1px solid var(--line);
+         transition: opacity .3s, transform .3s; }
+  .row:last-child { border-bottom: 0; }
+  .row.done { opacity: 0; transform: translateX(20px); }
+  .check { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--muted);
+           background: none; cursor: pointer; display: grid; place-items: center; color: transparent; font-size: 11px; }
+  .check:hover { border-color: var(--ok); color: var(--ok); }
+  .row.done .check { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .body { flex: 1; min-width: 0; }
+  .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta { display: flex; gap: 6px; margin-top: 2px; font-size: 11px; color: var(--muted); }
+  .chip { border-radius: 6px; padding: 0 6px; background: var(--chip); }
+  .chip.d1 { color: var(--warn); }
+  .chip.d3 { color: var(--late); font-weight: 600; }
+  .star { color: #e3a008; }
+  .push { flex: none; opacity: 0; border: 0; background: var(--chip); color: var(--ink); border-radius: 6px;
+          padding: 3px 8px; font-size: 11px; cursor: pointer; }
+  .row:hover .push { opacity: 1; }
+  .push:hover { background: var(--accent); color: #fff; }
+
+  .more { width: 100%; border: 0; background: none; color: var(--accent); font-size: 12px; padding: 6px 4px;
+          text-align: left; cursor: pointer; }
+  .empty { padding: 24px 8px; text-align: center; color: var(--muted); }
+  .empty b { display: block; font-size: 22px; color: var(--ok); margin-bottom: 4px; }
+
+  footer { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); }
+  footer .lbl { color: var(--muted); font-size: 11px; margin-right: 2px; }
+  .btn { border: 0; background: var(--chip); color: var(--ink); border-radius: 7px; padding: 5px 9px;
+         font-size: 12px; cursor: pointer; }
+  .btn:hover { background: var(--line); }
+  .btn.primary { background: var(--accent); color: #fff; margin-left: auto; }
+  .btn.primary:hover { filter: brightness(1.1); }
+  .toast { position: fixed; bottom: 54px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg);
+           border-radius: 8px; padding: 5px 10px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="panel">
+  <header class="pywebview-drag-region">
+    <h1 id="hello"></h1><span class="when" id="when"></span>
+    <button class="x" title="Close (Esc)" onclick="api('hide')">✕</button>
+  </header>
+  <div class="summary" id="summary"></div>
+  <div id="hero"></div>
+  <div class="scroll" id="list"></div>
+  <footer>
+    <span class="lbl">Later:</span>
+    <button class="btn" onclick="api('snooze', 30)">30m</button>
+    <button class="btn" onclick="api('snooze', 60)">1h</button>
+    <button class="btn" onclick="api('snooze', 120)">2h</button>
+    <button class="btn primary" onclick="api('open_todo')">Open To Do</button>
+  </footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const SHOW_LATE = 5;           // late tasks visible before "show more"
+let D, idleTimer;
+
+function api(name, ...args) { return window.pywebview.api[name](...args); }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 1600);
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function row(t) {
+  const r = el('div', 'row');
+  const c = el('button', 'check', '✓'); c.title = 'Mark done';
+  c.onclick = async () => {
+    r.classList.add('done');
+    const ok = await api('complete', t.list_id, t.id);
+    if (!ok) { r.classList.remove('done'); toast("Couldn't reach To Do"); return; }
+    toast('Done ✓');
+    setTimeout(() => { r.remove(); recount(t); }, 300);
+  };
+  const b = el('div', 'body');
+  const title = el('div', 't', t.title); title.title = t.title;
+  if (t.star) title.prepend(el('span', 'star', '★ '));
+  b.append(title);
+  const m = el('div', 'meta');
+  if (t.days > 0) m.append(el('span', 'chip ' + (t.days >= 3 ? 'd3' : 'd1'), t.days === 1 ? 'yesterday' : t.days + ' days late'));
+  if (t.reminder) m.append(el('span', 'chip', '⏰ ' + t.reminder));
+  m.append(el('span', '', t.list));
+  b.append(m);
+  const p = el('button', 'push', 'Tomorrow →'); p.title = 'Move due date to tomorrow';
+  p.onclick = async () => {
+    r.classList.add('done');
+    const ok = await api('push_tomorrow', t.list_id, t.id);
+    if (!ok) { r.classList.remove('done'); toast("Couldn't reach To Do"); return; }
+    toast('Moved to tomorrow');
+    setTimeout(() => { r.remove(); recount(t); }, 300);
+  };
+  r.append(c, b, p);
+  return r;
+}
+
+function recount(t) {
+  if (t.days > 0) D.late = D.late.filter(x => x.id !== t.id);
+  else D.today = D.today.filter(x => x.id !== t.id);
+  if (D.hero && D.hero.id === t.id) D.hero = null;
+  summary();
+  if (!D.late.length && !D.today.length && !D.hero) render();
+}
+
+function summary() {
+  const s = document.getElementById('summary');
+  const nToday = D.today.length + (D.hero && D.hero.days === 0 ? 1 : 0);
+  const nLate = D.late.length + (D.hero && D.hero.days > 0 ? 1 : 0);
+  s.innerHTML = '';
+  const a = el('b', '', nToday + ' due today'); s.append(a, ' · ');
+  const b = el('b', nLate ? 'l' : '', nLate + ' late'); s.append(b);
+}
+
+function section(name, items, cls, cap) {
+  if (!items.length) return;
+  const box = document.getElementById('list');
+  const h = el('h2', cls, name); h.append(el('span', 'n', items.length));
+  box.append(h);
+  const wrap = el('div');
+  items.slice(0, cap).forEach(t => wrap.append(row(t)));
+  box.append(wrap);
+  if (items.length > cap) {
+    const more = el('button', 'more', `Show ${items.length - cap} more`);
+    more.onclick = () => { items.slice(cap).forEach(t => wrap.append(row(t))); more.remove(); };
+    box.append(more);
+  }
+}
+
+function render() {
+  document.getElementById('hello').textContent = D.greeting;
+  document.getElementById('when').textContent = D.date;
+  summary();
+  const hero = document.getElementById('hero'); hero.innerHTML = '';
+  const list = document.getElementById('list'); list.innerHTML = '';
+  if (!D.hero && !D.today.length && !D.late.length) {
+    const e = el('div', 'empty'); e.append(el('b', '', '✓'), 'Nothing late, nothing due today.');
+    list.append(e); return;
+  }
+  if (D.hero) {
+    const h = el('div', 'hero'); h.append(el('div', 'label', 'Start with'), row(D.hero));
+    hero.append(h);
+  }
+  section('Today', D.today, '', 99);
+  section('Late', D.late, 'late', SHOW_LATE);
+}
+
+// Auto-popped and ignored (no mouse over it) for D.auto_close_min -> hides itself and comes back later
+function armIdle() {
+  clearTimeout(idleTimer);
+  if (D && D.auto) idleTimer = setTimeout(() => api('ignored'), D.auto_close_min * 60000);
+}
+window.setData = d => { D = d; render(); armIdle(); document.getElementById('list').scrollTop = 0; };
+document.addEventListener('mousemove', armIdle);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') api('hide'); });
+
+window.addEventListener('pywebviewready', async () => { if (!D) setData(await api('data')); });
+</script>
+</body>
+</html>
