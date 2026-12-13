@@ -1,5 +1,5 @@
 """
-To Do menu bar app. launchd starts it at login and keeps it running.
+TODO Manager for Microsoft To Do: menu bar app. launchd starts it at login and keeps it running.
 - Menu bar shows  ☑ 4 · 3 late . Click it -> panel opens under it. Click outside -> it closes.
   Right-click -> Refresh / Quit.
 - At each NOTIFY_TIMES slot it pops the panel by itself, ONCE, the first time:
@@ -306,7 +306,7 @@ def start():
         status_item.button().setAction_("clicked:")
         status_item.button().sendActionOn_(NSEventMaskLeftMouseUp | NSEventMaskRightMouseUp)
         menu = NSMenu.alloc().init()
-        for title, sel in (("Refresh", "refresh:"), ("Quit To Do menu", "quit:")):
+        for title, sel in (("Refresh", "refresh:"), ("Quit TODO Manager", "quit:")):
             it = NSMenuItem.alloc().initWithTitle_action_keyEquivalent_(title, sel, "")
             it.setTarget_(target)
             menu.addItem_(it)
@@ -320,7 +320,7 @@ def start():
 
 
 window = webview.create_window(
-    "To Do", url=os.path.join(HERE, "panel.html"), js_api=Api(), width=PANEL_W, height=PANEL_H,
+    "TODO Manager", url=os.path.join(HERE, "panel.html"), js_api=Api(), width=PANEL_W, height=PANEL_H,
     frameless=True, easy_drag=False, transparent=True, on_top=True, focus=False, resizable=False, hidden=True,
 )
 webview.start(start)
