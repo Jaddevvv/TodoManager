@@ -1,6 +1,6 @@
 """
 Microsoft To Do manager via Microsoft Graph API.
-Edit the CONFIG block below, then run:  .venv/bin/python todo.py
+Edit the CONFIG block below, then run:  .venv/bin/python todo.py   (Windows: .venv\\Scripts\\python.exe todo.py)
 """
 
 # ============================ CONFIG ============================
@@ -23,7 +23,7 @@ TASK_IMPORTANT = False        # True = starred / high importance
 TASK_NOTE      = ""           # body text, "" for none
 TASK_REMINDER  = ""           # "2026-12-10 09:00" -> To Do pings you then; "" for none
 SHOW_COMPLETED = False        # include completed tasks in "tasks" / "all"
-LOCAL_TZ       = ""            # "" = your Mac's timezone, or e.g. "Europe/Paris"
+LOCAL_TZ       = ""            # "" = your computer's timezone, or e.g. "Europe/Paris"
 # ================================================================
 
 import os
@@ -42,8 +42,12 @@ TENANT = os.getenv("TENANT", "consumers")
 GRAPH = "https://graph.microsoft.com/v1.0"
 SCOPES = ["Tasks.ReadWrite"]
 CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "token_cache.json")
-if not LOCAL_TZ:  # /etc/localtime -> /var/db/timezone/zoneinfo/Europe/Paris
-    LOCAL_TZ = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1] if os.path.exists("/etc/localtime") else "UTC"
+if not LOCAL_TZ:  # computer's timezone, e.g. "Europe/Paris" (works on macOS, Windows, Linux)
+    try:
+        from tzlocal import get_localzone_name
+        LOCAL_TZ = get_localzone_name() or "UTC"
+    except ImportError:  # /etc/localtime -> /var/db/timezone/zoneinfo/Europe/Paris
+        LOCAL_TZ = os.path.realpath("/etc/localtime").split("zoneinfo/")[-1] if os.path.exists("/etc/localtime") else "UTC"
 
 
 def get_token():

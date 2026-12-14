@@ -16,13 +16,14 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: transparent; }
   body {
-    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; color: var(--ink);
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Ubuntu, Cantarell, sans-serif; color: var(--ink);
     -webkit-user-select: none; cursor: default;
   }
   .panel {
     height: 100%; display: flex; flex-direction: column; background: var(--bg);
     border-radius: 14px; border: 1px solid var(--line); overflow: hidden;
   }
+  body.square .panel { border-radius: 0; }  /* Windows/Linux: window isn't transparent */
   header { padding: 14px 16px 10px; display: flex; align-items: baseline; gap: 8px; }
   header h1 { font-size: 15px; font-weight: 600; flex: 1; }
   header .when { color: var(--muted); font-size: 12px; }
@@ -207,9 +208,10 @@ function armIdle() {
   clearTimeout(idleTimer);
   if (D && D.auto) idleTimer = setTimeout(() => api('ignored'), D.auto_close_min * 60000);
 }
-window.setData = d => { D = d; render(); armIdle(); document.getElementById('list').scrollTop = 0; };
+window.setData = d => { D = d; document.body.classList.toggle('square', d.platform !== 'darwin'); render(); armIdle(); document.getElementById('list').scrollTop = 0; };
 document.addEventListener('mousemove', armIdle);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') api('hide'); });
+window.addEventListener('blur', () => { if (D && D.platform !== 'darwin') api('blur'); });  // clicked elsewhere
 
 window.addEventListener('pywebviewready', async () => { if (!D) setData(await api('data')); });
 </script>

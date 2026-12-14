@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installs the To Do menu bar app: Python env, Microsoft login, auto-start at login.
+# Installs the To Do menu bar app on macOS (on Linux it runs install-linux.sh; Windows: install-windows.ps1): Python env, Microsoft login, auto-start at login.
 # Run from the repo folder:  ./install.sh      (safe to run again after an update)
 set -e
 
@@ -7,7 +7,8 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 LABEL="com.todo-manager.menubar"
 PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 
-[ "$(uname)" = "Darwin" ] || { echo "macOS only."; exit 1; }
+[ "$(uname)" = "Linux" ] && exec "$DIR/install-linux.sh"
+[ "$(uname)" = "Darwin" ] || { echo "macOS or Linux only. Windows: install-windows.ps1"; exit 1; }
 
 # 1. Python 3.10+
 PY=""
