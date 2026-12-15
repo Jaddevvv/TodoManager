@@ -3,7 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File .\install-windows.ps1
 $ErrorActionPreference = "Continue"   # native tools write warnings to stderr: check exit codes instead
 $Dir = $PSScriptRoot
-$Shortcut = Join-Path ([Environment]::GetFolderPath("Startup")) "TODO Manager.lnk"
+# Startup = auto-start at login. Programs = Start Menu, to reopen the app after a Quit.
+$Shortcuts = @("Startup", "Programs") | ForEach-Object { Join-Path ([Environment]::GetFolderPath($_)) "TODO Manager.lnk" }
 
 # 1. Python 3.10+  (py launcher first, then python on PATH)
 $Py = $null; $PyArgs = @()
@@ -35,11 +36,14 @@ Push-Location $Dir; & $VPy todo.py; Pop-Location
 Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'" |
     Where-Object { $_.CommandLine -like "*$Dir*tray.py*" } |
     ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-$s = (New-Object -ComObject WScript.Shell).CreateShortcut($Shortcut)
-$s.TargetPath = $VPyw
-$s.Arguments = "`"$(Join-Path $Dir 'tray.py')`""
-$s.WorkingDirectory = $Dir
-$s.Description = "TODO Manager for Microsoft To Do"
-$s.Save()
+foreach ($Shortcut in $Shortcuts) {
+    $s = (New-Object -ComObject WScript.Shell).CreateShortcut($Shortcut)
+    $s.TargetPath = $VPyw
+    $s.Arguments = "`"$(Join-Path $Dir 'tray.py')`""
+    $s.WorkingDirectory = $Dir
+    $s.Description = "TODO Manager for Microsoft To Do"
+    $s.IconLocation = Join-Path $Dir "assets\icon.ico"
+    $s.Save()
+}
 Start-Process -FilePath $VPyw -ArgumentList "`"$(Join-Path $Dir 'tray.py')`"" -WorkingDirectory $Dir
-Write-Host "4/4 Running. Look for the badge in your system tray (click ^ if it's hidden)."
+Write-Host "4/4 Running. Look for the badge in your system tray (click ^ if it's hidden). Quit it? Reopen TODO Manager from the Start Menu."

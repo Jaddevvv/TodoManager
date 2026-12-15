@@ -20,11 +20,31 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 import webbrowser
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if sys.stdout is None:  # pythonw.exe (Windows auto-start) has no console -> log to file
     sys.stdout = sys.stderr = open(os.path.join(HERE, "reminder.log"), "a", buffering=1, encoding="utf-8")
+
+# One copy at a time: opening it from the Start Menu / app menu while it already runs does nothing.
+# Retries for 5 s, because the installer stops the old copy just before starting the new one.
+lock = open(os.path.join(HERE, "tray.lock"), "a")
+for attempt in range(11):
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+            lock.seek(0)
+            msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        break
+    except OSError:
+        if attempt == 10:
+            print("TODO Manager is already running: look for its badge in the tray.")
+            sys.exit(0)
+        time.sleep(0.5)
 
 import pystray
 import webview

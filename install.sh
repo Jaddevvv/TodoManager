@@ -55,4 +55,16 @@ cat > "$PLIST" <<EOF
 </plist>
 EOF
 launchctl load "$PLIST"
-echo "4/4 Running. Look for ☑ in your menu bar."
+
+# Launcher in Applications, to reopen the app after a Quit (an existing one is kept, with its icon)
+APPS="/Applications"; [ -w "$APPS" ] || APPS="$HOME/Applications"
+APP="$APPS/TODO Manager.app"
+if [ ! -e "$APP" ]; then
+  mkdir -p "$APPS"
+  osacompile -o "$APP" -e "do shell script \"launchctl kickstart gui/\$(id -u)/$LABEL 2>/dev/null || launchctl bootstrap gui/\$(id -u) ~/Library/LaunchAgents/$LABEL.plist\""
+  cp "$DIR/assets/icon.icns" "$APP/Contents/Resources/applet.icns"
+  /usr/libexec/PlistBuddy -c 'Delete :CFBundleIconName' "$APP/Contents/Info.plist" 2>/dev/null || true
+  /usr/libexec/PlistBuddy -c 'Add :LSUIElement bool true' "$APP/Contents/Info.plist"
+  codesign --force -s - "$APP" 2>/dev/null
+fi
+echo "4/4 Running. Look for ☑ in your menu bar. Quit it? Reopen TODO Manager from $APPS."

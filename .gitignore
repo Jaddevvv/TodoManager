@@ -4,6 +4,7 @@ __pycache__/
 .env
 last_notified.txt
 reminder.log
+tray.lock
 .DS_Store
 snooze_until.txt
 ignore_titles.txt
