@@ -33,7 +33,7 @@ menu bar, shows up at the moments you choose, never takes over your keyboard, an
 ## Install
 
 Pick your system. Each command sets up Python packages, opens your browser once to sign in, and starts the app
-automatically at every login. Safe to run again after a `git pull`.
+automatically at every login. It also adds **TODO Manager** to your Applications folder, Start Menu or app menu. Safe to run again after a `git pull`.
 
 ```bash
 git clone https://github.com/Jaddevvv/TodoManager.git
@@ -73,6 +73,7 @@ Work or school account? Set `TENANT=organizations` in `.env`.
 | Move a task to tomorrow | Hover it, click **Tomorrow →** |
 | Snooze the check-in | **Later**: 30m / 1h / 2h |
 | Refresh or quit | Right-click `☑` / the tray badge |
+| Reopen it after quitting | Open **TODO Manager** from Applications (macOS), the Start Menu (Windows) or your app menu (Linux) |
 
 > ✓ and **Tomorrow →** change your real Microsoft To Do. To undo a completion, open the list in To Do,
 > expand **Completed**, and untick the task.
@@ -114,7 +115,7 @@ TASK_IMPORTANT = True
 
 ## Uninstall
 
-Run the uninstall command for your system (table in [Install](#install)). It stops the app and removes auto-start.
+Run the uninstall command for your system (table in [Install](#install)). It stops the app and removes auto-start and the launcher.
 Delete the folder to remove everything, including your local sign-in.
 
 ## Troubleshooting
@@ -122,7 +123,7 @@ Delete the folder to remove everything, including your local sign-in.
 | Problem | Fix |
 |---|---|
 | Menu bar shows `☑ sign in` (tray: grey `!`) | Run `todo.py` once to sign in again |
-| Nothing in the menu bar / tray | Run your install command again, then check `reminder.log` |
+| Nothing in the menu bar / tray | Open **TODO Manager** from Applications / Start Menu / app menu. Still nothing? Run your install command again, then check `reminder.log` |
 | No tray icon on GNOME | Enable the *AppIndicator and KStatusNotifierItem Support* extension, then log out and in |
 | Windows: "running scripts is disabled" | Use the full `powershell -ExecutionPolicy Bypass -File ...` command above |
 | Wrong times or dates | Set `LOCAL_TZ` in `todo.py` (empty = your computer's timezone) |

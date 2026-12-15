@@ -5,6 +5,7 @@ set -e
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 AUTOSTART="$HOME/.config/autostart/todo-manager.desktop"
+MENU="$HOME/.local/share/applications/todo-manager.desktop"
 
 [ "$(uname)" = "Linux" ] || { echo "Linux only. macOS: ./install.sh   Windows: install-windows.ps1"; exit 1; }
 
@@ -64,13 +65,16 @@ cat > "$AUTOSTART" <<DESKTOP
 Type=Application
 Name=TODO Manager
 Comment=Microsoft To Do in your tray
-Exec=sh -c 'cd "$DIR" && exec .venv/bin/python "$DIR/tray.py" >> reminder.log 2>&1'
+Exec=sh -c "cd '$DIR' && exec .venv/bin/python '$DIR/tray.py' >> reminder.log 2>&1"
 X-GNOME-Autostart-enabled=true
 NoDisplay=true
 DESKTOP
+# Same entry, visible in the app menu: to reopen the app after a Quit
+mkdir -p "$(dirname "$MENU")"
+{ grep -v -e '^NoDisplay' -e '^X-GNOME' "$AUTOSTART"; echo "Icon=$DIR/assets/icon.png"; echo "Categories=Utility;"; } > "$MENU"
 pkill -f "$DIR/tray.py" 2>/dev/null || true
 (cd "$DIR" && nohup setsid .venv/bin/python "$DIR/tray.py" >> reminder.log 2>&1 &)
-echo "4/4 Running. Look for the ☑ badge in your tray."
+echo "4/4 Running. Look for the ☑ badge in your tray. Quit it? Reopen TODO Manager from your app menu."
 case "${XDG_CURRENT_DESKTOP:-}" in
   *GNOME*) echo "No icon on GNOME? Enable the 'AppIndicator and KStatusNotifierItem Support' extension." ;;
 esac
