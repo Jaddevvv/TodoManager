@@ -41,6 +41,7 @@ TENANT = os.getenv("TENANT", "consumers")
 
 GRAPH = "https://graph.microsoft.com/v1.0"
 SCOPES = ["Tasks.ReadWrite"]
+HTTP_TIMEOUT = 20  # seconds, so a dead connection (Mac waking up) can't hang the app
 CACHE_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "token_cache.json")
 if not LOCAL_TZ:  # computer's timezone, e.g. "Europe/Paris" (works on macOS, Windows, Linux)
     try:
@@ -79,7 +80,8 @@ def get_token():
 
 def graph(method, path, token, body=None):
     url = path if path.startswith("http") else GRAPH + path
-    r = requests.request(method, url, headers={"Authorization": f"Bearer {token}"}, json=body)
+    r = requests.request(method, url, headers={"Authorization": f"Bearer {token}"}, json=body,
+                         timeout=HTTP_TIMEOUT)
     if r.status_code >= 400:
         sys.exit(f"Graph {method} {path} -> {r.status_code}: {r.text}")
     return r.json() if r.content else None

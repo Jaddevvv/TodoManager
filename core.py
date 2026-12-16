@@ -34,7 +34,9 @@ STATE_FILE = os.path.join(HERE, "last_notified.txt")   # last slot auto-popped, 
 SNOOZE_FILE = os.path.join(HERE, "snooze_until.txt")   # "pop again at" time after Later / ignored
 IGNORE_FILE = os.path.join(HERE, "ignore_titles.txt")  # optional, one task title per line
 
-S = {"hero": None, "today": [], "late": [], "error": "", "auto": False, "visible": False, "hidden_at": 0.0}
+S = {"hero": None, "today": [], "late": [], "error": "", "auto": False, "visible": False, "hidden_at": 0.0,
+     "edits": 0}  # edits: +1 around each Done / Tomorrow click
+refresh_lock = threading.Lock()  # one refresh at a time
 
 # Filled by the front-end. Each one is called with no UI-thread guarantee: front-ends make them thread-safe.
 HOOKS = {
@@ -68,7 +70,7 @@ def token():
     if os.path.exists(todo.CACHE_FILE):
         cache.deserialize(open(todo.CACHE_FILE).read())
     app = msal.PublicClientApplication(todo.CLIENT_ID, authority=f"https://login.microsoftonline.com/{todo.TENANT}",
-                                       token_cache=cache)
+                                       token_cache=cache, timeout=todo.HTTP_TIMEOUT)
     accounts = app.get_accounts()
     result = app.acquire_token_silent(todo.SCOPES, account=accounts[0]) if accounts else None
     if not result or "access_token" not in result:
@@ -80,7 +82,13 @@ def token():
 
 def refresh():
     """Read every list -> S['hero'], S['today'], S['late'] + title update."""
-    tok = token()
+    try:
+        tok = token()
+    except Exception as e:  # no network -> keep the last data
+        log(f"Refresh failed: {e}")
+        S["error"] = "offline"
+        HOOKS["on_change"]()
+        return
     if not tok:
         if S["error"] != "login":
             HOOKS["notify"]("Login expired: run todo.py once to sign in again.")
@@ -173,13 +181,25 @@ def toggle_panel():
     if S["visible"]:
         bg(hide_panel)
     elif time.time() - S["hidden_at"] > 0.4:  # the click that just closed it shouldn't reopen it
-        bg(show_panel, False)
+        bg(open_panel)
+
+
+def open_panel():
+    """Opens instantly with the last data, then re-reads To Do and updates the open panel (a few seconds)."""
+    show_panel(False)
+    refresh_and_push()
+    if S["error"] and S["visible"]:
+        msg = "Login expired: run todo.py" if S["error"] == "login" else "Couldn't reach To Do: old tasks shown"
+        window.evaluate_js(f"toast({json.dumps(msg)})")
 
 
 def refresh_and_push():
-    refresh()
-    if S["visible"]:
-        window.evaluate_js(f"setData({json.dumps(data())})")
+    with refresh_lock:
+        before, edits = data(), S["edits"]
+        refresh()
+        # Task ticked meanwhile -> this read may still contain it; the refresh that follows the click pushes instead
+        if S["visible"] and S["edits"] == edits and data() != before:
+            window.evaluate_js(f"setData({json.dumps(data())}, true)")
 
 
 def snooze_for(minutes):
@@ -196,12 +216,14 @@ class Api:
         return data()
 
     def _patch(self, list_id, task_id, body):
+        S["edits"] += 1
         try:
             todo.graph("PATCH", f"/me/todo/lists/{list_id}/tasks/{task_id}", token(), body)
         except (SystemExit, Exception) as e:  # todo.graph sys.exit()s on HTTP errors
             log(f"Update failed: {e}")
             return False
-        threading.Thread(target=refresh, daemon=True).start()  # count follows
+        S["edits"] += 1
+        bg(refresh_and_push)  # count follows
         return True
 
     def complete(self, list_id, task_id):
@@ -257,22 +279,25 @@ def loop():
     last_refresh = 0
     first = POP_ON_START
     while True:
-        if time.time() - last_refresh > REFRESH_MIN * 60:
-            refresh()
-            last_refresh = time.time()
-        try:
-            idle = HOOKS["idle_seconds"]()
-        except Exception:
-            idle = None
-        here = idle is None or idle <= ACTIVE_SECONDS
-        key = due_to_pop()
-        if (key is not None or first) and here and not S["visible"]:
-            first = False
-            if key:
-                open(STATE_FILE, "w").write(key)  # mark first so it can't double-pop
-            refresh()
-            last_refresh = time.time()
-            n_today, n_late = counts()
-            log(f"Pop: {n_today} today, {n_late} late" + (f" | start with: {S['hero']['title']}" if S["hero"] else ""))
-            show_panel(auto=True)
+        try:  # an error must never kill this thread: the count and the pops would stop until a restart
+            if time.time() - last_refresh > REFRESH_MIN * 60:
+                last_refresh = time.time()
+                refresh_and_push()
+            try:
+                idle = HOOKS["idle_seconds"]()
+            except Exception:
+                idle = None
+            here = idle is None or idle <= ACTIVE_SECONDS
+            key = due_to_pop()
+            if (key is not None or first) and here and not S["visible"]:
+                first = False
+                if key:
+                    open(STATE_FILE, "w").write(key)  # mark first so it can't double-pop
+                refresh()
+                last_refresh = time.time()
+                n_today, n_late = counts()
+                log(f"Pop: {n_today} today, {n_late} late" + (f" | start with: {S['hero']['title']}" if S["hero"] else ""))
+                show_panel(auto=True)
+        except Exception as e:
+            log(f"Loop error: {e!r}")
         time.sleep(60 if not first else 1)
