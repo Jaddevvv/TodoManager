@@ -88,7 +88,7 @@ Windows/Linux only: the panel's screen corner is set in the CONFIG block of `tra
 | `NOTIFY_TIMES` | `["10:00", "14:00", "19:30"]` | When the panel appears on its own |
 | `AUTO_CLOSE_MIN` | `3` | Minutes before an ignored panel hides |
 | `IGNORED_SNOOZE_MIN` | `45` | Minutes before it checks back |
-| `REFRESH_MIN` | `5` | How often the menu bar count updates |
+| `REFRESH_MIN` | `5` | How often the menu bar count updates (opening the panel also refreshes) |
 | `PLAY_SOUND` | `False` | Soft sound when the panel appears |
 | `IGNORE_TITLES` | `[]` | Task titles to never show |
 

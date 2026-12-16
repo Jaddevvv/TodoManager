@@ -208,7 +208,8 @@ function armIdle() {
   clearTimeout(idleTimer);
   if (D && D.auto) idleTimer = setTimeout(() => api('ignored'), D.auto_close_min * 60000);
 }
-window.setData = d => { D = d; document.body.classList.toggle('square', d.platform !== 'darwin'); render(); armIdle(); document.getElementById('list').scrollTop = 0; };
+// keepScroll: background refresh of an open panel
+window.setData = (d, keepScroll) => { const top = document.getElementById('list').scrollTop; D = d; document.body.classList.toggle('square', d.platform !== 'darwin'); render(); armIdle(); document.getElementById('list').scrollTop = keepScroll ? top : 0; };
 document.addEventListener('mousemove', armIdle);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') api('hide'); });
 window.addEventListener('blur', () => { if (D && D.platform !== 'darwin') api('blur'); });  // clicked elsewhere
